@@ -4,6 +4,7 @@ ContrastiveSolveOnChangeSublinearOp                                             
 EventStreamOp                                                                              ComplexityClass::SubLinear
 FindAnomalousRowsOp                                                                        ComplexityClass::Adaptive
 IncrementalSolveOp                                                                         ComplexityClass::Adaptive
+SolveGf2Op                                                                                 ComplexityClass::Polynomial(3)
 SolveOnChangeSublinearOp                                                                   ComplexityClass::SubLinear
 SolveSingleEntryNeumannOp                                                                  ComplexityClass::SubLinear
 VerifySparseSolutionOp                                                                     ComplexityClass::SubLinear
