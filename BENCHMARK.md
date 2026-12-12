@@ -136,3 +136,11 @@ cargo bench --bench solver_benchmarks
 
 Criterion writes HTML reports to `target/criterion/` if you want to
 poke at the per-sample histograms.
+
+## Exact GF(2) linear systems
+
+The Rust module `sublinear_solver::gf2` is a separate exact arithmetic path.
+Its packed elimination returns either an assignment or an algebraic
+contradiction certificate. See the [WASM and optional Linux napi-rs
+benchmark](bindings/gf2-node/README.md) for a reproducible scalar comparison,
+input format and verification method. The dense worst case is cubic.

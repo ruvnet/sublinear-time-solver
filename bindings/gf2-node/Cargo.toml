@@ -1,0 +1,18 @@
+[package]
+name = "sublinear-gf2-node"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "2.16", default-features = false, features = ["napi6"] }
+napi-derive = "2.16"
+sublinear = { path = "../.." }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

@@ -100,6 +100,7 @@ pub use wasm_iface::{MatrixView, SolutionStep, WasmSublinearSolver};
 
 // Core modules
 pub mod error;
+pub mod gf2;
 pub mod matrix;
 pub mod solver;
 pub mod types;
