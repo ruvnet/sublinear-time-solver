@@ -245,6 +245,16 @@ impl Complexity for crate::sublinear::johnson_lindenstrauss::JLEmbedding {
         "O(d · k) per project_vector; k = target_dim, capped at original_dim - 1.";
 }
 
+/// Exact packed GF(2) elimination and certificate verification.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct SolveGf2Op;
+
+impl Complexity for SolveGf2Op {
+    const CLASS: ComplexityClass = ComplexityClass::Polynomial(3);
+    const DETAIL: &'static str =
+        "O(m n + m r ceil(n/64) + m + n) with m rows, n columns and rank r";
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
