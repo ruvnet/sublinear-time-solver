@@ -180,9 +180,14 @@ pub fn solve(n: usize, a: &[u64], b: &[u8]) -> Result<Report, &'static str> {
 /// Typed array transport shared by WASM and Node. Each u64 is two u32s
 /// (low, high). Output bytes: 1 for solution or 0 for contradiction, then
 /// rank as four little endian bytes, then the unpacked proof bits.
-pub fn solve_words(columns: u32, words: &[u32], rhs: &[u8]) -> Result<Vec<u8>, &'static str> {
+pub fn solve_words(columns: f64, words: &[u32], rhs: &[u8]) -> Result<Vec<u8>, &'static str> {
+    // Validate the original JS number. An integer ABI would silently wrap
+    // 2^32+k to k and truncate fractional values before we could check them.
+    if !columns.is_finite() || !(0.0..=16_777_216.0).contains(&columns) || columns % 1.0 != 0.0 {
+        return Err("columns must be an integer in 0..=16777216");
+    }
     let n = columns as usize;
-    if n > 16_777_216 || rhs.len() > 16_777_216 || words.len() > 16_777_216 {
+    if rhs.len() > 16_777_216 || words.len() > 16_777_216 {
         return Err("input exceeds typed array limit");
     }
     if n.div_ceil(64)
@@ -212,10 +217,13 @@ pub fn solve_words(columns: u32, words: &[u32], rhs: &[u8]) -> Result<Vec<u8>, &
 #[cfg(feature = "wasm")]
 #[wasm_bindgen::prelude::wasm_bindgen(js_name = solveGf2)]
 pub fn solve_gf2(
-    columns: u32,
+    columns: wasm_bindgen::JsValue,
     words: &[u32],
     rhs: &[u8],
 ) -> Result<Vec<u8>, wasm_bindgen::JsValue> {
+    let columns = columns
+        .as_f64()
+        .ok_or_else(|| wasm_bindgen::JsValue::from_str("columns must be a number"))?;
     solve_words(columns, words, rhs).map_err(wasm_bindgen::JsValue::from_str)
 }
 
@@ -274,10 +282,20 @@ mod tests {
         assert!(solve(65, &[0, 2], &[0]).is_err());
         assert!(solve(1, &[0], &[]).is_err());
         assert!(solve(usize::MAX, &[], &[]).is_err());
-        assert!(solve_words(64, &[1], &[0]).is_err());
-        assert!(solve_words(u32::MAX, &[], &[]).is_err());
+        assert!(solve_words(64.0, &[1], &[0]).is_err());
+        for invalid in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            -1.0,
+            4.5,
+            16_777_217.0,
+            4_294_967_300.0,
+        ] {
+            assert!(solve_words(invalid, &[], &[]).is_err());
+        }
         assert_eq!(
-            solve_words(2, &[3, 0, 2, 0], &[1, 0]).unwrap(),
+            solve_words(2.0, &[3, 0, 2, 0], &[1, 0]).unwrap(),
             [1, 2, 0, 0, 0, 1, 0]
         );
     }

@@ -92,6 +92,10 @@ function verify([n, words, rhs], result, reference) {
 }
 
 for (const fn of Object.values(runtimes)) {
+  // Empty rows are shape valid at every width. Only the dimension check can reject these.
+  for (const width of [NaN, Infinity, -Infinity, -1, 4.5, 2**24+1, 2**32+4, '4', null, undefined]) {
+    assert.throws(() => fn(width, new Uint32Array(), new Uint8Array()), String(width));
+  }
   assert.throws(() => fn(2, Uint32Array.of(8,0), Uint8Array.of(0)));
   assert.throws(() => fn(2, Uint32Array.of(1), Uint8Array.of(0)));
   assert.throws(() => fn(2, Uint32Array.of(1,0), Uint8Array.of(3)));

@@ -30,12 +30,13 @@ const rank = Buffer.from(answer).readUInt32LE(1);
 console.log(consistent, rank, answer.slice(5)); // true, 2, [1, 0]
 ```
 
-Supply a nonnegative integer column count as a u32, a row major Uint32Array
+Supply a nonnegative integer column count as a JS number, a row major Uint32Array
 of coefficients and one Uint8Array bit per equation. Rows are zero padded
 to 64 bits, with the least significant bit of the first u32 denoting column
 zero. Each row therefore consumes 2 times ceil(columns / 64) values.
 The binding limits each dimension and input array to 16,777,216 elements.
-Validate dimensions before passing JS numbers to the typed boundary.
+Both bindings reject nonnumeric, nonfinite, fractional and out of range
+widths before integer conversion.
 Run large synchronous calls on a worker thread.
 
 The result is a Uint8Array with a status byte, a four byte little endian
